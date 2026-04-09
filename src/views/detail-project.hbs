@@ -1,6 +1,6 @@
 <!-- DETAIL CONTENT -->
 <div class="container mt-5">
-  <h1 id="projectTitle" class="project-title">Loading...</h1>
+  <h1 id="projectTitle" class="project-title">{{project.projectName}}</h1>
 
   <div class="row g-4">
     <!-- IMAGE -->
@@ -19,19 +19,21 @@
 
       <p id="projectDate" class="mb-1">
         <i class="fa-regular fa-calendar-days me-2"></i>
-        Loading...
+        {{project.startDate}} - {{project.endDate}}
       </p>
 
       <h4 class="fw-bold mt-4 mb-3">Technologies</h4>
 
-      <div id="techList" class="tech-list"></div>
+      <p id="projectDate" class="mb-1">
+        <i class="fa-regular fa-calendar-days me-2"></i>
+        {{project.technologies}}
+      </p>
     </div>
   </div>
 
   <!-- DESCRIPTION -->
   <div class="mt-5">
     <h3 class="fw-bold">Description</h3>
-    <p id="projectDescription" class="project-description">Loading...</p>
+    <p id="projectDescription" class="project-description">{{project.description}}</p>
   </div>
 </div>
-<script src="./assets/scripts/detail-project.js"></script>

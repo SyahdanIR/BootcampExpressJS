@@ -1,0 +1,106 @@
+<h2>EDIT PROJECT</h2>
+<main class="page-contact">
+  <form action="/my-project/edit/{{project.id}}" method="post">
+    <div class="mb-3">
+      <label for="projectName" class="form-label">Project Name</label>
+      <input
+        type="text"
+        class="form-control"
+        id="projectName"
+        name="projectName"
+        value="{{project.projectName}}"
+      />
+    </div>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label for="startDate" class="form-label">Start Date</label>
+        <input
+          type="text"
+          class="form-control"
+          id="startDate"
+          name="startDate"
+          value="{{project.startDate}}"
+        />
+      </div>
+      <div class="col-md-6 mb-3">
+        <label for="endDate" class="form-label">End Date</label>
+        <input
+          type="text"
+          class="form-control"
+          id="endDate"
+          name="endDate"
+          value="{{project.endDate}}"
+        />
+      </div>
+    </div>
+    <div class="mb-3">
+      <label for="description" class="form-label">Description</label>
+      <textarea
+        class="form-control"
+        id="description"
+        rows="3"
+        name="description"
+      >{{project.description}}</textarea>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Technologies</label>
+
+      <div class="row mt-2 g-0">
+        <div class="col-6">
+          <div class="form-check">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              name="technologies"
+              value="nodejs"
+            />
+            <label class="form-check-label" for="nodejs">Node JS</label>
+          </div>
+        </div>
+
+        <div class="col-6">
+          <div class="form-check">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              name="technologies"
+              value="reactjs"
+            />
+            <label class="form-check-label" for="reactjs">React JS</label>
+          </div>
+        </div>
+
+        <div class="col-6">
+          <div class="form-check">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              name="technologies"
+              value="nextjs"
+            />
+            <label class="form-check-label" for="nextjs">Next JS</label>
+          </div>
+        </div>
+
+        <div class="col-6">
+          <div class="form-check">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              name="technologies"
+              value="typescript"
+            />
+            <label class="form-check-label" for="typescript">Type Script</label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mb-3">
+      <label for="formFile" class="form-label">Upload Image</label>
+      <input class="form-control" type="file" id="formFile" />
+    </div>
+    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+      <button type="submit" class="btn btn-dark">Submit</button>
+    </div>
+  </form>
+</main>
