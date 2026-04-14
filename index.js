@@ -1,11 +1,22 @@
 import express from "express";
 import { engine } from "express-handlebars";
+import {db} from "./config/database.js";
+import session from "express-session";
+
+import { getProjects, getProjectById, getEditProject, updateProject, deleteProject, createProject} from "./src/assets/scripts/project.js";
 
 const app = express();
 const port = 3000;
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+//setup flash message
+app.use(session({
+  secret: 'secretkey',
+  resave: false,
+  saveUninitialized: true,
+}))
 
 //view setup engine
 app.engine(
@@ -72,162 +83,169 @@ let projectId = 1;
 //   });
 // }
 
-app.get("/my-project", (req, res) => {
-  try {
-    //const data = await getProjects();
+app.get("/my-project", (req, res) => getProjects(req, res, db));
+// app.get("/my-project", (req, res) => {
+//   try {
+//     //const data = await getProjects();
 
-    res.render("myproject", {
-      title: "Project Page",
-      project: projects,
-    });
-  } catch (error) {
-    console.error("Error : ", error);
-    res.status(500).send("Error Loading Project");
-  }
-});
+//     res.render("myproject", {
+//       title: "Project Page",
+//       project: projects,
+//     });
+//   } catch (error) {
+//     console.error("Error : ", error);
+//     res.status(500).send("Error Loading Project");
+//   }
+// });
 
-app.get("/my-project/:id", async (req, res) => {
-  try {
-    //mengambil id dari url params
-    const { id } = req.params;
+app.get("/my-project/:id", async (req, res) => getProjectById(req, res, db));
+app.get("/my-project/edit/:id", async (req, res) => getEditProject(req, res, db));
+// app.get("/my-project/:id", async (req, res) => {
+//   try {
+//     //mengambil id dari url params
+//     const { id } = req.params;
 
-    //mengubah id menjadi angka agar dapat dibandingkan
-    const projectId = parseInt(id);
+//     //mengubah id menjadi angka agar dapat dibandingkan
+//     const projectId = parseInt(id);
 
-    //find project by id
-    const project = projects.find((p) => p.id === projectId);
+//     //find project by id
+//     const project = projects.find((p) => p.id === projectId);
 
-    if (!project) {
-      return res.status(404).send("Project not found");
-    }
+//     if (!project) {
+//       return res.status(404).send("Project not found");
+//     }
 
-    res.render("detail-project", { project });
-  } catch (error) {
-    console.error("Error : ", error);
-    res.status(500).send("Error Loading Project");
-  }
-});
+//     res.render("detail-project", { project });
+//   } catch (error) {
+//     console.error("Error : ", error);
+//     res.status(500).send("Error Loading Project");
+//   }
+// });
 
-app.get("/my-project/edit/:id", async (req, res) => {
-  try {
-    //mengambil id dari url params
-    const { id } = req.params;
 
-    //mengubah id menjadi angka agar dapat dibandingkan
-    const projectId = parseInt(id);
+// app.get("/my-project/edit/:id", async (req, res) => {
+//   try {
+//     //mengambil id dari url params
+//     const { id } = req.params;
 
-    //find project by id
-    const project = projects.find((p) => p.id === projectId);
+//     //mengubah id menjadi angka agar dapat dibandingkan
+//     const projectId = parseInt(id);
 
-    if (!project) {
-      return res.status(404).send("Project not found");
-    }
+//     //find project by id
+//     const project = projects.find((p) => p.id === projectId);
 
-    res.render("edit-project", { project });
-  } catch (error) {
-    console.error("Error : ", error);
-    res.status(500).send("Error Loading Project");
-  }
-});
+//     if (!project) {
+//       return res.status(404).send("Project not found");
+//     }
 
-app.post("/my-project/edit/:id", async (req, res) => {
-  try {
-    //mengambil id dari url params
-    const { id } = req.params;
+//     res.render("edit-project", { project });
+//   } catch (error) {
+//     console.error("Error : ", error);
+//     res.status(500).send("Error Loading Project");
+//   }
+// });
 
-    //mengubah id menjadi angka agar dapat dibandingkan
-    const projectId = parseInt(id);
+app.post("/my-project/edit/:id", async (req, res) => updateProject(req, res, db));
+// app.post("/my-project/edit/:id", async (req, res) => {
+//   try {
+//     //mengambil id dari url params
+//     const { id } = req.params;
 
-    //replace ke data yang diinput
-    const { projectName, startDate, endDate, description, technologies } =
-      req.body;
+//     //mengubah id menjadi angka agar dapat dibandingkan
+//     const projectId = parseInt(id);
 
-    //find project by id
-    const index = projects.findIndex((p) => p.id === projectId);
+//     //replace ke data yang diinput
+//     const { projectName, startDate, endDate, description, technologies } =
+//       req.body;
 
-    if (index === -1) {
-      return res.status(404).send("Project not found");
-    }
+//     //find project by id
+//     const index = projects.findIndex((p) => p.id === projectId);
 
-    //update data
-    projects[index] = {
-      id: projectId,
-      projectName,
-      startDate,
-      endDate,
-      description,
-      technologies,
-    };
+//     if (index === -1) {
+//       return res.status(404).send("Project not found");
+//     }
 
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    console.log("update data : ", projects[index]);
+//     //update data
+//     projects[index] = {
+//       id: projectId,
+//       projectName,
+//       startDate,
+//       endDate,
+//       description,
+//       technologies,
+//     };
 
-    res.redirect(`/my-project/${projectId}`);
-  } catch (error) {
-    console.error("Error : ", error);
-    res.status(500).send("Error Editing Project");
-  }
-});
+//     await new Promise((resolve) => setTimeout(resolve, 1000));
+//     console.log("update data : ", projects[index]);
 
-app.post("/my-project/delete/:id", async (req, res) => {
-  try {
-    //mengambil id dari url params
-    const { id } = req.params;
+//     res.redirect(`/my-project/${projectId}`);
+//   } catch (error) {
+//     console.error("Error : ", error);
+//     res.status(500).send("Error Editing Project");
+//   }
+// });
 
-    //mengubah id menjadi angka agar dapat dibandingkan
-    const projectId = parseInt(id);
+app.post("/my-project/delete/:id", async (req, res) => deleteProject(req, res, db));
+// app.post("/my-project/delete/:id", async (req, res) => {
+//   try {
+//     //mengambil id dari url params
+//     const { id } = req.params;
 
-    //find project by id
-    const project = projects.find((p) => p.id === projectId);
+//     //mengubah id menjadi angka agar dapat dibandingkan
+//     const projectId = parseInt(id);
 
-    if (!project) {
-      return res.status(404).send("Project not found");
-    }
+//     //find project by id
+//     const project = projects.find((p) => p.id === projectId);
 
-    //melakukan filter untuk menghapus project
-    projects = projects.filter((p) => p.id !== projectId);
-    console.log(`jumlah data : ${projects.length}`);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+//     if (!project) {
+//       return res.status(404).send("Project not found");
+//     }
 
-    res.redirect("/my-project");
-  } catch (error) {
-    console.error("Error : ", error);
-    res.status(500).send("Error Delete Project");
-  }
-});
+//     //melakukan filter untuk menghapus project
+//     projects = projects.filter((p) => p.id !== projectId);
+//     console.log(`jumlah data : ${projects.length}`);
+//     await new Promise((resolve) => setTimeout(resolve, 1000));
 
-app.post("/my-project", async (req, res) => {
-  try {
-    const { projectName, startDate, endDate, description, technologies } =
-      req.body;
-    //wajib diisi
-    if (
-      !projectName ||
-      !startDate ||
-      !endDate ||
-      !description ||
-      !technologies
-    ) {
-      return res.send("Isi semua kolom");
-    }
-    const newProject = {
-      id: projectId++,
-      projectName,
-      startDate,
-      endDate,
-      description,
-      technologies,
-    };
+//     res.redirect("/my-project");
+//   } catch (error) {
+//     console.error("Error : ", error);
+//     res.status(500).send("Error Delete Project");
+//   }
+// });
 
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    projects.push(newProject);
-    console.log("data baru : ", newProject);
-    res.redirect("/my-project");
-  } catch (error) {
-    console.error("Error : ", error);
-    console.error("Error Creating Project");
-  }
-});
+app.post("/my-project", async (req, res) => createProject(req, res, db));
+// app.post("/my-project", async (req, res) => {
+//   try {
+//     const { projectName, startDate, endDate, description, technologies } =
+//       req.body;
+//     //wajib diisi
+//     if (
+//       !projectName ||
+//       !startDate ||
+//       !endDate ||
+//       !description ||
+//       !technologies
+//     ) {
+//       return res.send("Isi semua kolom");
+//     }
+//     const newProject = {
+//       id: projectId++,
+//       projectName,
+//       startDate,
+//       endDate,
+//       description,
+//       technologies,
+//     };
+
+//     await new Promise((resolve) => setTimeout(resolve, 1000));
+//     projects.push(newProject);
+//     console.log("data baru : ", newProject);
+//     res.redirect("/my-project");
+//   } catch (error) {
+//     console.error("Error : ", error);
+//     console.error("Error Creating Project");
+//   }
+// });
 
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`);

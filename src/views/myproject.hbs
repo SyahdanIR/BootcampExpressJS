@@ -1,14 +1,14 @@
 <h2>ADD MY PROJECT</h2>
 <main class="page-contact">
-  <form action="my-project" method="post">
+  {{#if flash.message}}
+    <div class="alert alert-{{flash.type}}">
+      {{flash.message}}
+    </div>
+  {{/if}}
+  <form action="/my-project" method="post">
     <div class="mb-3">
-      <label for="projectName" class="form-label">Project Name</label>
-      <input
-        type="text"
-        class="form-control"
-        id="projectName"
-        name="projectName"
-      />
+      <label for="title" class="form-label">Project Name</label>
+      <input type="text" class="form-control" id="title" name="title" />
     </div>
     <div class="row">
       <div class="col-md-6 mb-3">
@@ -100,38 +100,38 @@
   <h2>MY PROJECT ({{project.length}})</h2>
   <main class="page-project">
     {{#if project}}
-    {{#each project}}
-      <div class="card" style="width: 18rem">
-        <div class="card-body">
-          <h5 class="card-title">{{projectName}}</h5>
-          <h6 class="card-subtitle mb-2 text-body-secondary">
-            {{startDate}}
-            -
-            {{endDate}}
-          </h6>
-          <p class="card-text">
-            {{description}}
-          </p>
-          <div class="d-flex gap-2">
-            <a href="/my-project/edit/{{this.id}}" class="btn btn-primary">Edit</a>
-            <form action="/my-project/delete/{{this.id}}" method="post">
-            <button
-              type="submit"
-              class="btn btn-danger"
-              onclick="return confirm('Are you sure you want to delete this project?')"
-            >Delete</button>
-            </form>
-            <a
-              href="/my-project/{{this.id}}"
-              class="btn btn-info"
-            >More</a>
+      {{#each project}}
+        <div class="card" style="width: 18rem">
+          <div class="card-body">
+            <h5 class="card-title">{{title}}</h5>
+            <h6 class="card-subtitle mb-2 text-body-secondary">
+              {{startDate}}
+              -
+              {{endDate}}
+            </h6>
+            <p class="card-text">
+              {{description}}
+            </p>
+            <div class="d-flex gap-2">
+              <a
+                href="/my-project/edit/{{this.id}}"
+                class="btn btn-primary"
+              >Edit</a>
+              <form action="/my-project/delete/{{this.id}}" method="post">
+                <button
+                  type="submit"
+                  class="btn btn-danger"
+                  onclick="return confirm('Are you sure you want to delete this project?')"
+                >Delete</button>
+              </form>
+              <a href="/my-project/{{this.id}}" class="btn btn-info">More</a>
+            </div>
           </div>
         </div>
-      </div>
-    {{/each}}
-    
+      {{/each}}
+
     {{else}}
-    <p>No Projects found</p>
+      <p>No Projects found</p>
     {{/if}}
   </main>
 </section>
