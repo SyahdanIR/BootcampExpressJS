@@ -4,13 +4,9 @@ export async function getProjects(req, res, db) {
 
   console.log(result.rows);
 
-  const flash = req.session.flash;
-  delete req.session.flash;
-
   res.render("myproject", {
     project: result.rows,
     title: "My Project",
-    flash
   });
 }
 
@@ -44,19 +40,13 @@ export async function createProject(req, res, db) {
     const result = await db.query(query, values);
 
     //flash message
-    req.session.flash = {
-      type: "success",
-      message: "Project berhasil dibuat!"
-    };
+    req.flash("success", "Project berhasil dibuat!");
 
     console.log("project created: ", result.rows[0]);
     res.redirect("/my-project");
 
   } catch (error) {
-    req.session.flash = {
-      type: "danger",
-      message: "Project gagal dibuat!"
-    };
+    req.flash("error", "Project gagal dibuat!");
     console.error("Error creating project: ", error);
     res.send("Server error");
   }
@@ -98,18 +88,12 @@ export async function updateProject(req, res, db) {
       return res.status(404).send("Project not found");
     }
 
-    req.session.flash = {
-      type: "success",
-      message: "Project berhasil diedit!"
-    };
+    req.flash("success", "Project berhasil diedit!");
     console.log("project updated: ", result.rows[0]);
 
     res.redirect("/my-project");
   } catch (error) {
-    req.session.flash = {
-      type: "danger",
-      message: "Project gagal diedit!"
-    };
+    req.flash("error", "Project gagal diedit!");
     console.error("Error updating project: ", error);
     res.send("Server error");
   }
@@ -127,18 +111,12 @@ export async function deleteProject(req, res, db) {
       return res.status(404).send("Project not found");
     }
 
-    req.session.flash = {
-      type: "success",
-      message: "Project berhasil dihapus!"
-    };
+    req.flash("success", "Project berhasil dihapus!");
     console.log("project deleted: ", result.rows[0]);
 
     res.redirect("/my-project");
   } catch (error) {
-    req.session.flash = {
-      type: "danger",
-      message: "Project gagal dihapus!"
-    };
+    req.flash("error", "Project gagal dihapus!");
     console.error("Error deleting project: ", error);
     res.send("Server error");
   }

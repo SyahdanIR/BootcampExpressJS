@@ -159,3 +159,17 @@ h2 {
   margin-bottom: 5px;
   display: block;
 }
+.register-card {
+  background-color: white;
+  border-radius: 20px;
+  padding: 25px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  display: flex;
+  margin: auto;
+  align-items: center;
+}
+.link-kanan {
+    text-align: right;
+    display: block;
+}

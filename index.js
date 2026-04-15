@@ -1,9 +1,19 @@
 import express from "express";
 import { engine } from "express-handlebars";
-import {db} from "./config/database.js";
+import { db } from "./config/database.js";
 import session from "express-session";
+import flash from "express-flash";
+import { isAuthenticated } from "./middleware/auth.js";
 
-import { getProjects, getProjectById, getEditProject, updateProject, deleteProject, createProject} from "./src/assets/scripts/project.js";
+import {
+  getProjects,
+  getProjectById,
+  getEditProject,
+  updateProject,
+  deleteProject,
+  createProject,
+} from "./src/assets/scripts/project.js";
+import { register, login } from "./src/assets/scripts/auth.js";
 
 const app = express();
 const port = 3000;
@@ -11,12 +21,20 @@ const port = 3000;
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-//setup flash message
-app.use(session({
-  secret: 'secretkey',
-  resave: false,
-  saveUninitialized: true,
-}))
+//setup session
+app.use(
+  session({
+    secret: "my-secret-key",   
+    resave: false,                  
+    saveUninitialized: true,    
+    cookie: { 
+      maxAge: 1000 * 60 * 60 * 24, 
+      httpOnly: true },
+  }),
+);
+
+//flash setup
+app.use(flash());
 
 //view setup engine
 app.engine(
@@ -25,6 +43,7 @@ app.engine(
     extname: ".hbs",
     defaultLayout: "main",
     layoutsDir: "./src/views/layouts",
+    partialsDir: "./src/views/partials",
   }),
 );
 //view untk setup engine
@@ -35,14 +54,30 @@ app.set("views", "./src/views");
 
 //middleware
 app.use("/assets", express.static("src/assets"));
+app.use((req, res, next) => {
+  res.locals.user = req.session.user || null;
+  res.locals.success = req.flash("success");
+  res.locals.error = req.flash("error");
+  next();
+});
 
 app.get("/", (req, res) => {
   res.render("home", { title: "Home Page" });
 });
 
+app.get("/register", (req, res) => {
+  res.render("register", { title: "Register Page" });
+});
+
+app.get("/login", (req, res) => {
+  const flash = req.session.flash;
+  delete req.session.flash;
+  res.render("login", { title: "Login Page", flash });
+});
+
 app.get("/contact", (req, res) => {
   res.render("contact-page", { title: "Contact Page" });
-}); 
+});
 
 // const projects = [
 //   {
@@ -99,7 +134,9 @@ app.get("/my-project", (req, res) => getProjects(req, res, db));
 // });
 
 app.get("/my-project/:id", async (req, res) => getProjectById(req, res, db));
-app.get("/my-project/edit/:id", async (req, res) => getEditProject(req, res, db));
+app.get("/my-project/edit/:id", async (req, res) =>
+  getEditProject(req, res, db),
+);
 // app.get("/my-project/:id", async (req, res) => {
 //   try {
 //     //mengambil id dari url params
@@ -121,7 +158,6 @@ app.get("/my-project/edit/:id", async (req, res) => getEditProject(req, res, db)
 //     res.status(500).send("Error Loading Project");
 //   }
 // });
-
 
 // app.get("/my-project/edit/:id", async (req, res) => {
 //   try {
@@ -145,7 +181,9 @@ app.get("/my-project/edit/:id", async (req, res) => getEditProject(req, res, db)
 //   }
 // });
 
-app.post("/my-project/edit/:id", async (req, res) => updateProject(req, res, db));
+app.post("/my-project/edit/:id", async (req, res) =>
+  updateProject(req, res, db),
+);
 // app.post("/my-project/edit/:id", async (req, res) => {
 //   try {
 //     //mengambil id dari url params
@@ -185,7 +223,9 @@ app.post("/my-project/edit/:id", async (req, res) => updateProject(req, res, db)
 //   }
 // });
 
-app.post("/my-project/delete/:id", async (req, res) => deleteProject(req, res, db));
+app.post("/my-project/delete/:id", async (req, res) =>
+  deleteProject(req, res, db),
+);
 // app.post("/my-project/delete/:id", async (req, res) => {
 //   try {
 //     //mengambil id dari url params
@@ -213,7 +253,7 @@ app.post("/my-project/delete/:id", async (req, res) => deleteProject(req, res, d
 //   }
 // });
 
-app.post("/my-project", async (req, res) => createProject(req, res, db));
+app.post("/my-project", isAuthenticated, async (req, res) => createProject(req, res, db));
 // app.post("/my-project", async (req, res) => {
 //   try {
 //     const { projectName, startDate, endDate, description, technologies } =
@@ -246,6 +286,20 @@ app.post("/my-project", async (req, res) => createProject(req, res, db));
 //     console.error("Error Creating Project");
 //   }
 // });
+
+app.post("/register", async (req, res) => register(req, res, db));
+
+app.post("/login", async (req, res) => login(req, res, db));
+
+app.get("/logout", (req, res) => {
+  req.session.destroy((err) => {
+    if (err) {
+      console.log(err);
+      return res.redirect("/");
+    }
+    res.redirect("/login"); // setelah logout
+  });
+});
 
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`);
