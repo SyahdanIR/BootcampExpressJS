@@ -1,11 +1,9 @@
 <h2>ADD MY PROJECT</h2>
 <main class="page-contact">
-  {{#if flash.message}}
-    <div class="alert alert-{{flash.type}}">
-      {{flash.message}}
-    </div>
+  {{#if success}}
+    <div class="alert alert-success">{{success}}</div>
   {{/if}}
-  <form action="/my-project" method="post">
+  <form action="/my-project" method="post" enctype="multipart/form-data">
     <div class="mb-3">
       <label for="title" class="form-label">Project Name</label>
       <input type="text" class="form-control" id="title" name="title" />
@@ -89,7 +87,7 @@
     </div>
     <div class="mb-3">
       <label for="formFile" class="form-label">Upload Image</label>
-      <input class="form-control" type="file" id="formFile" />
+      <input class="form-control" type="file" id="image" name="image" accept="image/*"/>
     </div>
     <div class="d-grid gap-2 d-md-flex justify-content-md-end">
       <button type="submit" class="btn btn-dark">Submit</button>
@@ -102,6 +100,9 @@
     {{#if project}}
       {{#each project}}
         <div class="card" style="width: 18rem">
+          {{#if this.image}}
+          <img src="/uploads/{{this.image}}" alt="project image" class="card-img-top">
+          {{/if}}
           <div class="card-body">
             <h5 class="card-title">{{title}}</h5>
             <h6 class="card-subtitle mb-2 text-body-secondary">

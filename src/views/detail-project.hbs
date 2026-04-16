@@ -4,6 +4,16 @@
 
   <div class="row g-4">
     <!-- IMAGE -->
+    {{#if project.image}}
+    <div class="col-lg-7">
+      <img
+        id="projectImage"
+        src="/uploads/{{project.image}}"
+        class="img-fluid rounded shadow"
+        style="width: 100%; height: 350px; object-fit: cover"
+      />
+    </div>
+    {{else}}
     <div class="col-lg-7">
       <img
         id="projectImage"
@@ -11,7 +21,8 @@
         class="img-fluid rounded shadow"
         style="width: 100%; height: 350px; object-fit: cover"
       />
-    </div>
+    {{/if}}
+  
 
     <!-- RIGHT SIDE INFO -->
     <div class="col-lg-5">

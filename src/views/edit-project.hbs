@@ -1,6 +1,6 @@
 <h2>EDIT PROJECT</h2>
 <main class="page-contact">
-  <form action="/my-project/edit/{{project.id}}" method="post">
+  <form action="/my-project/edit/{{project.id}}" method="post" enctype="multipart/form-data">
     <div class="mb-3">
       <label for="title" class="form-label">Project Name</label>
       <input
@@ -97,7 +97,7 @@
     </div>
     <div class="mb-3">
       <label for="formFile" class="form-label">Upload Image</label>
-      <input class="form-control" type="file" id="formFile" />
+      <input class="form-control" type="file" id="image" name="image" accept="image/*" value="{{project.image}}"/>
     </div>
     <div class="d-grid gap-2 d-md-flex justify-content-md-end">
       <button type="submit" class="btn btn-dark">Submit</button>

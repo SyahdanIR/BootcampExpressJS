@@ -4,6 +4,8 @@ import { db } from "./config/database.js";
 import session from "express-session";
 import flash from "express-flash";
 import { isAuthenticated } from "./middleware/auth.js";
+import upload from "./middleware/multer.js";
+import { handleUploadErrors } from "./middleware/uploadErrorHandler.js";
 
 import {
   getProjects,
@@ -24,12 +26,13 @@ app.use(express.urlencoded({ extended: true }));
 //setup session
 app.use(
   session({
-    secret: "my-secret-key",   
-    resave: false,                  
-    saveUninitialized: true,    
-    cookie: { 
-      maxAge: 1000 * 60 * 60 * 24, 
-      httpOnly: true },
+    secret: "my-secret-key",
+    resave: false,
+    saveUninitialized: true,
+    cookie: {
+      maxAge: 1000 * 60 * 60 * 24,
+      httpOnly: true,
+    },
   }),
 );
 
@@ -54,6 +57,7 @@ app.set("views", "./src/views");
 
 //middleware
 app.use("/assets", express.static("src/assets"));
+app.use(express.static("public"));
 app.use((req, res, next) => {
   res.locals.user = req.session.user || null;
   res.locals.success = req.flash("success");
@@ -134,7 +138,7 @@ app.get("/my-project", (req, res) => getProjects(req, res, db));
 // });
 
 app.get("/my-project/:id", async (req, res) => getProjectById(req, res, db));
-app.get("/my-project/edit/:id", async (req, res) =>
+app.get("/my-project/edit/:id", isAuthenticated, async (req, res) =>
   getEditProject(req, res, db),
 );
 // app.get("/my-project/:id", async (req, res) => {
@@ -181,8 +185,11 @@ app.get("/my-project/edit/:id", async (req, res) =>
 //   }
 // });
 
-app.post("/my-project/edit/:id", async (req, res) =>
-  updateProject(req, res, db),
+app.post(
+  "/my-project/edit/:id",
+  isAuthenticated,
+  handleUploadErrors(upload.single("image")),
+  async (req, res) => updateProject(req, res, db),
 );
 // app.post("/my-project/edit/:id", async (req, res) => {
 //   try {
@@ -223,7 +230,7 @@ app.post("/my-project/edit/:id", async (req, res) =>
 //   }
 // });
 
-app.post("/my-project/delete/:id", async (req, res) =>
+app.post("/my-project/delete/:id", isAuthenticated, async (req, res) =>
   deleteProject(req, res, db),
 );
 // app.post("/my-project/delete/:id", async (req, res) => {
@@ -253,7 +260,12 @@ app.post("/my-project/delete/:id", async (req, res) =>
 //   }
 // });
 
-app.post("/my-project", isAuthenticated, async (req, res) => createProject(req, res, db));
+app.post(
+  "/my-project",
+  isAuthenticated,
+  handleUploadErrors(upload.single("image")),
+  async (req, res) => createProject(req, res, db),
+);
 // app.post("/my-project", async (req, res) => {
 //   try {
 //     const { projectName, startDate, endDate, description, technologies } =
